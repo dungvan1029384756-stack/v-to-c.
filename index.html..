@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<!-- saved from url=(0042)file:///C:/Users/user/Downloads/index.html -->
+<html lang="vi"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>Voice Translator · Việt → 中文</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #121a2d;
+      --panel-2: #17223a;
+      --border: #263451;
+      --text: #eef3ff;
+      --muted: #9aa9c4;
+      --accent: #7c9cff;
+      --accent-2: #9b8cff;
+      --green: #45d6a1;
+      --red: #ff7185;
+      --shadow: 0 18px 50px rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 32px 18px;
+      background: radial-gradient(ellipse at 15% 0%, #1b2850 0, transparent 38%),
+                  radial-gradient(ellipse at 100% 90%, #20204a 0, transparent 34%), var(--bg);
+      color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .shell { width: min(900px, 100%); margin: 0 auto; }
+    header { text-align: center; margin: 8px 0 28px; }
+    .eyebrow { color: #aebcff; font-size: 12px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
+    h1 { margin: 10px 0 8px; font-size: clamp(27px, 5vw, 42px); letter-spacing: -.04em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+    .panel {
+      background: rgba(18,26,45,.94); border: 1px solid var(--border);
+      border-radius: 22px; padding: 22px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button {
+      border: 0; border-radius: 12px; padding: 12px 18px; min-height: 46px;
+      color: white; font-size: 14px; font-weight: 750; cursor: pointer;
+      transition: transform .15s, opacity .15s, filter .15s;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+    .primary { background: linear-gradient(135deg, #668cff, #8877ee); }
+    .danger { background: #a83c54; }
+    .secondary { background: #293752; border: 1px solid #3a4b6b; }
+    .status {
+      display: flex; align-items: center; gap: 9px; margin-left: auto;
+      color: var(--muted); font-size: 13px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #77839b; }
+    .dot.live { background: var(--green); box-shadow: 0 0 0 5px rgba(69,214,161,.12); }
+    .dot.error { background: var(--red); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .section-head h2 { margin: 0; font-size: 15px; letter-spacing: .01em; }
+    .tag { font-size: 11px; font-weight: 800; color: #c4d0ec; background: #24314c; padding: 6px 9px; border-radius: 99px; }
+    .content {
+      min-height: 128px; padding: 17px; border-radius: 14px; background: #0d1527;
+      border: 1px solid #23314c; color: #dce6fb; line-height: 1.8;
+      white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px;
+    }
+    .content.placeholder { color: #71809d; }
+    .translation {
+      min-height: 155px; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: clamp(25px, 5vw, 35px); line-height: 1.65; color: #f2f4ff;
+    }
+    .meta {
+      display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 14px;
+      color: var(--muted); font-size: 12px;
+    }
+    .meta strong { color: #dce5fa; font-weight: 700; }
+    .message { margin-top: 14px; padding: 11px 13px; border-radius: 10px; font-size: 13px; display: none; }
+    .message.show { display: block; }
+    .message.error { background: rgba(255,113,133,.1); border: 1px solid rgba(255,113,133,.3); color: #ffb4c0; }
+    .message.info { background: rgba(124,156,255,.1); border: 1px solid rgba(124,156,255,.25); color: #c3d1ff; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 18px 2px 0; }
+    @media (max-width: 560px) {
+      body { padding: 22px 12px; }
+      .panel { padding: 16px; border-radius: 17px; }
+      .status { width: 100%; margin: 5px 0 0; }
+      button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="eyebrow">Live voice translation</div>
+      <h1>Tiếng Việt <span aria-hidden="true">→</span> 繁體中文</h1>
+      <p class="subtitle">Nói tiếng Việt, xem bản dịch tiếng Trung phồn thể ngay lập tức.</p>
+    </header>
+
+    <section class="panel" aria-label="Điều khiển ghi âm">
+      <div class="toolbar">
+        <button id="startBtn" class="primary" type="button">🎙 Bắt đầu ghi âm</button>
+        <button id="stopBtn" class="danger" type="button" disabled="">■ Dừng ghi âm</button>
+        <button id="clearBtn" class="secondary" type="button">✕ Xóa màn hình</button>
+        <div class="status" aria-live="polite">
+          <span id="micDot" class="dot"></span>
+          <span id="micStatus">Microphone: chưa bật</span>
+        </div>
+      </div>
+      <div id="message" class="message" role="alert"></div>
+      <div class="meta">
+        <span>Trạng thái dịch: <strong id="translationStatus">Đang chờ</strong></span>
+        <span>Thời gian API: <strong id="latency">— ms</strong></span>
+        <span>Cache: <strong id="cacheCount">0</strong></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>VĂN BẢN TIẾNG VIỆT</h2>
+        <span class="tag">vi-VN · Nhận diện giọng nói</span>
+      </div>
+      <div id="vietnameseText" class="content placeholder" aria-live="polite">Nội dung bạn nói sẽ xuất hiện ở đây...</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>BẢN DỊCH TIẾNG TRUNG</h2>
+        <span class="tag">繁體中文 · zh-TW</span>
+      </div>
+      <div id="chineseText" class="content translation placeholder" aria-live="polite">翻譯結果會顯示在這裡…</div>
+    </section>
+
+    <p class="hint">
+      Mẹo: Cho phép trình duyệt sử dụng microphone khi được hỏi. Nhận diện giọng nói thường hoạt động tốt nhất trên Chrome hoặc Edge và cần kết nối Internet. Bản dịch được gửi đến Google Apps Script API của bạn.
+    </p>
+  </main>
+
+  <script>
+    // Dán URL Web App Google Apps Script đã triển khai vào đây.
+    const GAS_URL = "YOUR_GAS_URL";
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const vietnameseText = document.getElementById("vietnameseText");
+    const chineseText = document.getElementById("chineseText");
+    const micStatus = document.getElementById("micStatus");
+    const micDot = document.getElementById("micDot");
+    const translationStatus = document.getElementById("translationStatus");
+    const latency = document.getElementById("latency");
+    const cacheCount = document.getElementById("cacheCount");
+    const message = document.getElementById("message");
+
+    const DEBOUNCE_MS = 350;
+    const translationCache = new Map();
+    let recognition = null;
+    let isListening = false;
+    let debounceTimer = null;
+    let requestSequence = 0;
+    let lastRequestedText = "";
+
+    function showMessage(text, type = "info") {
+      message.textContent = text;
+      message.className = `message show ${type}`;
+    }
+    function hideMessage() {
+      message.textContent = "";
+      message.className = "message";
+    }
+    function setMicState(state, label) {
+      micStatus.textContent = `Microphone: ${label}`;
+      micDot.className = "dot" + (state === "live" ? " live" : state === "error" ? " error" : "");
+    }
+    function setText(element, text, isPlaceholder) {
+      element.textContent = text;
+      element.classList.toggle("placeholder", isPlaceholder);
+    }
+
+    async function translateText(text) {
+      const cleanText = text.trim().replace(/\s+/g, " ");
+      if (!cleanText || cleanText === lastRequestedText) return;
+      lastRequestedText = cleanText;
+
+      if (translationCache.has(cleanText)) {
+        const cached = translationCache.get(cleanText);
+        setText(chineseText, cached, false);
+        translationStatus.textContent = "Đã lấy từ cache";
+        latency.textContent = "0 ms";
+        return;
+      }
+
+      if (!GAS_URL || GAS_URL === "YOUR_GAS_URL") {
+        translationStatus.textContent = "Chưa cấu hình API";
+        showMessage("Bạn cần thay YOUR_GAS_URL bằng URL Google Apps Script Web App trong mã nguồn.", "error");
+        return;
+      }
+
+      const sequence = ++requestSequence;
+      const startedAt = performance.now();
+      translationStatus.textContent = "Đang dịch...";
+      hideMessage();
+
+      try {
+        const url = new URL(GAS_URL);
+        // API Google Apps Script cần nhận tham số tên text.
+        url.searchParams.set("text", cleanText);
+
+        const response = await fetch(url.toString(), { method: "GET", redirect: "follow" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        const elapsed = Math.round(performance.now() - startedAt);
+        if (sequence !== requestSequence) return;
+
+        latency.textContent = `${elapsed} ms`;
+        if (!data || typeof data.zh !== "string" || !data.zh.trim()) {
+          throw new Error("API không trả về trường zh hợp lệ.");
+        }
+
+        const result = data.zh.trim();
+        translationCache.set(cleanText, result);
+        cacheCount.textContent = String(translationCache.size);
+        setText(chineseText, result, false);
+        translationStatus.textContent = "Hoàn tất";
+      } catch (error) {
+        if (sequence !== requestSequence) return;
+        translationStatus.textContent = "Lỗi dịch thuật";
+        showMessage(
+          `Không thể dịch: ${error.message}. Hãy kiểm tra URL, quyền truy cập Web App và định dạng JSON { "zh": "..." }.`,
+          "error"
+        );
+      }
+    }
+
+    function scheduleTranslation(text) {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => translateText(text), DEBOUNCE_MS);
+    }
+
+    function createRecognition() {
+      if (!SpeechRecognition) {
+        showMessage("Trình duyệt này không hỗ trợ Web Speech API. Hãy thử Google Chrome hoặc Microsoft Edge phiên bản mới.", "error");
+        setMicState("error", "không được hỗ trợ");
+        startBtn.disabled = true;
+        return null;
+      }
+
+      const instance = new SpeechRecognition();
+      instance.lang = "vi-VN";
+      instance.continuous = true;
+      instance.interimResults = true;
+
+      instance.onstart = () => {
+        isListening = true;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        setMicState("live", "đang nghe");
+        hideMessage();
+      };
+
+      instance.onresult = (event) => {
+        let finalText = "";
+        let interimText = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const part = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += part + " ";
+          else interimText += part;
+        }
+        const combined = (finalText + interimText).trim();
+        if (combined) {
+          setText(vietnameseText, combined, false);
+          // Dịch cả phần nhận diện tạm thời để tạo cảm giác trực tiếp.
+          scheduleTranslation(combined);
+        }
+      };
+
+      instance.onerror = (event) => {
+        const messages = {
+          "not-allowed": "Bạn chưa cấp quyền microphone. Hãy cho phép microphone trong cài đặt trang web rồi thử lại.",
+          "service-not-allowed": "Trình duyệt hoặc thiết bị không cho phép sử dụng dịch vụ nhận diện giọng nói.",
+          "audio-capture": "Không tìm thấy microphone hoặc microphone đang gặp sự cố.",
+          "no-speech": "Chưa phát hiện giọng nói. Hãy thử nói rõ hơn.",
+          "network": "Lỗi mạng khi nhận diện giọng nói. Hãy kiểm tra kết nối Internet."
+        };
+        const text = messages[event.error] || `Lỗi nhận diện giọng nói: ${event.error}`;
+        showMessage(text, "error");
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          isListening = false;
+          startBtn.disabled = false;
+          stopBtn.disabled = true;
+          setMicState("error", "bị từ chối quyền");
+        }
+      };
+
+      instance.onend = () => {
+        isListening = false;
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        setMicState("idle", "đã tắt");
+      };
+      return instance;
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (!SpeechRecognition) {
+        showMessage("Trình duyệt không hỗ trợ Web Speech API. Hãy dùng Chrome hoặc Edge.", "error");
+        return;
+      }
+      try {
+        if (!recognition) recognition = createRecognition();
+        if (recognition && !isListening) recognition.start();
+      } catch (error) {
+        showMessage(`Không thể bắt đầu microphone: ${error.message}`, "error");
+      }
+    });
+
+    stopBtn.addEventListener("click", () => {
+      if (recognition && isListening) recognition.stop();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      clearTimeout(debounceTimer);
+      requestSequence++; // Bỏ qua phản hồi của các yêu cầu cũ đang chạy.
+      lastRequestedText = "";
+      setText(vietnameseText, "Nội dung bạn nói sẽ xuất hiện ở đây...", true);
+      setText(chineseText, "翻譯結果會顯示在這裡…", true);
+      translationStatus.textContent = "Đang chờ";
+      latency.textContent = "— ms";
+      hideMessage();
+      if (recognition && isListening) recognition.stop();
+    });
+
+    if (!SpeechRecognition) {
+      startBtn.disabled = true;
+      setMicState("error", "không được hỗ trợ");
+      showMessage("Trình duyệt này không hỗ trợ Web Speech API. Hãy mở trang bằng Chrome hoặc Edge.", "error");
+    }
+  </script>
+
+
+</body></html>
